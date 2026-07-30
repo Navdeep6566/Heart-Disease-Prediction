@@ -1,39 +1,61 @@
 # Heart Disease Prediction System
 
-# Module 1 : Import Libraries
+# Import Libraries
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 
-# Module 2 : Load Dataset
+
+# Load Dataset
 
 def load_data(filepath):
-    """
-    Load the Heart Disease dataset.
-    """
-    data = pd.read_csv(filepath)
-    return data
+    df = pd.read_csv(filepath)
+    return df
 
-# Module 3 : Prepare Features
 
-def prepare_data(data):
-    """
-    Separate input features and target variable.
-    """
+# Select Features
 
-    X = data.drop("target", axis=1)
-    y = data["target"]
+def select_features(df):
+    cols = [
+        'age',
+        'sex',
+        'cp',
+        'trestbps',
+        'chol',
+        'fbs',
+        'restecg',
+        'thalach',
+        'exang',
+        'oldpeak',
+        'slope',
+        'ca',
+        'thal',
+        'target'
+    ]
+    return df[cols]
+
+
+# Clean Dataset
+
+def clean_data(df):
+    return df.dropna()
+
+
+# Prepare Data
+
+def prepare_data(df):
+
+    X = df.drop("target", axis=1)
+    y = df["target"]
 
     return X, y
 
-# Module 4 : Split Dataset
 
-def split_data(X, y):
-    """
-    Split dataset into training and testing sets.
-    """
+# Split Dataset
+
+def split_dataset(X, y):
 
     X_train, X_test, y_train, y_test = train_test_split(
         X,
@@ -44,12 +66,10 @@ def split_data(X, y):
 
     return X_train, X_test, y_train, y_test
 
-# Module 5 : Train Model
+
+# Train Model
 
 def train_model(X_train, y_train):
-    """
-    Train Random Forest Classifier.
-    """
 
     model = RandomForestClassifier(
         n_estimators=100,
@@ -60,29 +80,23 @@ def train_model(X_train, y_train):
 
     return model
 
-# Module 6 : Evaluate Model
+
+# Evaluate Model
 
 def evaluate_model(model, X_test, y_test):
-    """
-    Evaluate model accuracy.
-    """
 
-    y_pred = model.predict(X_test)
+    predictions = model.predict(X_test)
 
-    accuracy = accuracy_score(y_test, y_pred)
+    accuracy = accuracy_score(y_test, predictions)
 
-    print("\n===================================")
-    print("Model Accuracy :", round(accuracy * 100, 2), "%")
-    print("===================================\n")
-
-    return accuracy
+    return predictions, accuracy
 
 
-# Module 7 : User Input
+# User Input
 
-def get_user_input():
+def get_patient_data():
 
-    print("Enter Patient Details\n")
+    print("\nEnter Patient Details\n")
 
     age = int(input("Age : "))
     sex = int(input("Sex (1=Male,0=Female) : "))
@@ -93,12 +107,13 @@ def get_user_input():
     restecg = int(input("Rest ECG (0-2) : "))
     thalach = int(input("Maximum Heart Rate : "))
     exang = int(input("Exercise Induced Angina (1=Yes,0=No) : "))
-    oldpeak = float(input("Oldpeak : "))
+    oldpeak = float(input("Old Peak : "))
     slope = int(input("Slope (0-2) : "))
-    ca = int(input("Number of Major Vessels (0-4) : "))
+    ca = int(input("Number of Major Vessels : "))
     thal = int(input("Thal (0-3) : "))
 
     patient = pd.DataFrame([{
+
         "age": age,
         "sex": sex,
         "cp": cp,
@@ -112,47 +127,50 @@ def get_user_input():
         "slope": slope,
         "ca": ca,
         "thal": thal
+
     }])
 
     return patient
 
-# Module 8 : Prediction
+
+# Predict Disease
 
 def predict_disease(model, patient):
 
     prediction = model.predict(patient)
 
-    print("\n========== Prediction Result ==========\n")
-
     if prediction[0] == 1:
-        print("⚠ Patient is likely to have Heart Disease.")
+        print("\nPrediction Result")
+        print("Patient is likely to have Heart Disease.")
     else:
-        print("✅ Patient is unlikely to have Heart Disease.")
+        print("\nPrediction Result")
+        print("Patient is unlikely to have Heart Disease.")
+
 
 # Main Function
 
 def main():
 
-    # Step 1 : Load Dataset
-    data = load_data("heart.csv")
+    df = load_data("heart.csv")
 
-    # Step 2 : Prepare Data
-    X, y = prepare_data(data)
+    df = select_features(df)
 
-    # Step 3 : Split Dataset
-    X_train, X_test, y_train, y_test = split_data(X, y)
+    df = clean_data(df)
 
-    # Step 4 : Train Model
+    X, y = prepare_data(df)
+
+    X_train, X_test, y_train, y_test = split_dataset(X, y)
+
     model = train_model(X_train, y_train)
 
-    # Step 5 : Evaluate Model
-    evaluate_model(model, X_test, y_test)
+    predictions, accuracy = evaluate_model(model, X_test, y_test)
 
-    # Step 6 : Take User Input
-    patient = get_user_input()
+    print(f"\nModel Accuracy : {accuracy*100:.2f}%")
 
-    # Step 7 : Predict Disease
+    patient = get_patient_data()
+
     predict_disease(model, patient)
+
 
 # Driver Code
 
