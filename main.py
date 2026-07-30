@@ -7,94 +7,61 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 
-
 # Load Dataset
 
 def load_data(filepath):
     df = pd.read_csv(filepath)
     return df
 
-
 # Select Features
 
 def select_features(df):
     cols = [
-        'age',
-        'sex',
-        'cp',
-        'trestbps',
-        'chol',
-        'fbs',
-        'restecg',
-        'thalach',
-        'exang',
-        'oldpeak',
-        'slope',
-        'ca',
-        'thal',
-        'target'
+        'age', 'sex', 'cp', 'trestbps', 'chol',
+        'fbs', 'restecg', 'thalach', 'exang',
+        'oldpeak', 'slope', 'ca', 'thal', 'target'
     ]
     return df[cols]
 
-
-# Clean Dataset
+# Clean Data
 
 def clean_data(df):
     return df.dropna()
 
+# Encode Features
+
+def encode_features(df):
+    # No encoding is required because all features
+    # in the Heart Disease dataset are already numeric.
+    return df
 
 # Prepare Data
 
 def prepare_data(df):
-
     X = df.drop("target", axis=1)
     y = df["target"]
-
     return X, y
-
-
-# Split Dataset
-
-def split_dataset(X, y):
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=0.20,
-        random_state=42
-    )
-
-    return X_train, X_test, y_train, y_test
-
 
 # Train Model
 
 def train_model(X_train, y_train):
-
     model = RandomForestClassifier(
         n_estimators=100,
         random_state=42
     )
-
     model.fit(X_train, y_train)
-
     return model
-
 
 # Evaluate Model
 
 def evaluate_model(model, X_test, y_test):
-
     predictions = model.predict(X_test)
-
     accuracy = accuracy_score(y_test, predictions)
-
     return predictions, accuracy
 
+# Predict Disease
 
-# User Input
-
-def get_patient_data():
+def predict_disease(model):
 
     print("\nEnter Patient Details\n")
 
@@ -113,7 +80,6 @@ def get_patient_data():
     thal = int(input("Thal (0-3) : "))
 
     patient = pd.DataFrame([{
-
         "age": age,
         "sex": sex,
         "cp": cp,
@@ -127,15 +93,7 @@ def get_patient_data():
         "slope": slope,
         "ca": ca,
         "thal": thal
-
     }])
-
-    return patient
-
-
-# Predict Disease
-
-def predict_disease(model, patient):
 
     prediction = model.predict(patient)
 
@@ -146,33 +104,27 @@ def predict_disease(model, patient):
         print("\nPrediction Result")
         print("Patient is unlikely to have Heart Disease.")
 
-
 # Main Function
 
 def main():
 
     df = load_data("heart.csv")
-
     df = select_features(df)
-
     df = clean_data(df)
-
+    df = encode_features(df)
     X, y = prepare_data(df)
 
-    X_train, X_test, y_train, y_test = split_dataset(X, y)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=0.2,
+        random_state=42
+    )
 
     model = train_model(X_train, y_train)
-
     predictions, accuracy = evaluate_model(model, X_test, y_test)
-
-    print(f"\nModel Accuracy : {accuracy*100:.2f}%")
-
-    patient = get_patient_data()
-
-    predict_disease(model, patient)
-
-
-# Driver Code
+    print(f"Model Accuracy: {accuracy * 100:.2f}%")
+    predict_disease(model)
 
 if __name__ == "__main__":
     main()
